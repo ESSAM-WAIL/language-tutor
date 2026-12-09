@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="مدرّب لغات شخصي بالذكاء الاصطناعي — محادثة، تصحيح فوري، وتقدّم يومي. مجاني، بدون إعلانات، وبدون تتبّع.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مدرّب اللغات">
+<title>مدرّب اللغات — تعلّم بالمحادثة</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">💬</span>
+    <div>
+      <h1>مدرّب اللغات</h1>
+      <p class="tagline">تعلّم بالمحادثة مع الذكاء الاصطناعي</p>
+    </div>
+  </div>
+  <div class="header-streak" id="header-streak" title="أيام متتالية">🔥 <span id="header-streak-num">0</span></div>
+</header>
+
+<main id="main">
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="screen-home" aria-label="الرئيسية">
+    <div class="card welcome">
+      <h2>اتكلم لغة جديدة 👋</h2>
+      <p>اختار اللغة والموقف، وابدأ محادثة حقيقية مع مدرّبك. هيصحّحلك أخطاءك بالعربي ويتابع تقدّمك كل يوم.</p>
+      <div class="today-progress">
+        <div class="today-row"><span>هدف النهاردة</span><strong><span id="today-minutes">0</span> / <span id="today-goal">10</span> دقيقة</strong></div>
+        <div class="progress-bar"><div class="progress-fill" id="today-progress-fill" style="width:0%"></div></div>
+      </div>
+      <p class="install-hint" id="install-hint" hidden>📲 تقدر تثبّت التطبيق على شاشتك من زر «تثبيت التطبيق» في الإعدادات.</p>
+    </div>
+
+    <h3 class="section-title">اختار اللغة</h3>
+    <div class="lang-grid" id="lang-grid" role="radiogroup" aria-label="اللغة الهدف"></div>
+
+    <h3 class="section-title">مستواك</h3>
+    <div class="segmented" id="level-segmented" role="radiogroup" aria-label="المستوى">
+      <button type="button" data-level="beginner" class="seg-btn active">مبتدئ</button>
+      <button type="button" data-level="intermediate" class="seg-btn">متوسط</button>
+      <button type="button" data-level="advanced" class="seg-btn">متقدم</button>
+    </div>
+
+    <h3 class="section-title">الموقف</h3>
+    <div class="scenario-grid" id="scenario-grid" role="radiogroup" aria-label="الموقف"></div>
+
+    <button type="button" class="btn primary big" id="btn-start-chat">ابدأ المحادثة ▶</button>
+    <button type="button" class="btn ghost" id="btn-continue-chat" hidden>أكمل آخر محادثة ↩</button>
+    <p class="fine-print">🔒 خاص 100%: محادثاتك وتقدّمك على جهازك بس. مفيش إعلانات ولا تتبّع ولا اشتراكات.</p>
+  </section>
+
+  <!-- ============ CHAT ============ -->
+  <section class="screen" id="screen-chat" aria-label="المحادثة">
+    <div class="chat-header card">
+      <button type="button" class="btn icon" id="btn-chat-back" aria-label="رجوع">‹</button>
+      <div class="chat-meta">
+        <strong id="chat-title">الإيطالية — في الكافيه</strong>
+        <span id="chat-subtitle">مبتدئ · المدرّب بيرد باللغة الهدف</span>
+      </div>
+      <button type="button" class="btn icon" id="btn-new-chat" title="محادثة جديدة">＋</button>
+    </div>
+
+    <div class="key-warning card" id="key-warning" hidden>
+      <p>⚠️ لسه ما دخلتش مفتاح Groq المجاني — المحادثة مش هتشتغل من غيره.</p>
+      <button type="button" class="btn primary small" id="btn-goto-settings">روح للإعدادات</button>
+    </div>
+    <div class="voice-warning" id="voice-warning" hidden>
+      <p>🎙️ الإدخال الصوتي غير مدعوم في هذا المتصفح — جرّب Chrome على أندرويد. الكتابة شغالة عادي.</p>
+    </div>
+
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <div class="typing" id="typing" hidden><span></span><span></span><span></span> المدرّب بيكتب…</div>
+
+    <div class="composer">
+      <button type="button" class="btn mic" id="btn-mic" aria-label="تحدث" title="تحدث">🎙️</button>
+      <input type="text" id="chat-input" placeholder="اكتب رسالتك باللغة الهدف…" autocomplete="off" enterkeyhint="send">
+      <button type="button" class="btn primary" id="btn-send">إرسال</button>
+    </div>
+    <p class="mic-status" id="mic-status" hidden>🎙️ بسمعك… اتكلم دلوقتي</p>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section class="screen" id="screen-plan" aria-label="خطتي">
+    <div class="card">
+      <h2>خطتي 📈</h2>
+      <p>هدفك اليومي: <strong><span id="plan-goal">10</span> دقيقة</strong> محادثة. كل لغة ليها تقدّمها الخاص.</p>
+      <div class="today-progress">
+        <div class="today-row"><span>النهاردة (كل اللغات)</span><strong><span id="plan-today-minutes">0</span> دقيقة</strong></div>
+        <div class="progress-bar"><div class="progress-fill" id="plan-today-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <h3 class="section-title">آخر 7 أيام (دقائق)</h3>
+    <div class="week-chart" id="week-chart"></div>
+    <h3 class="section-title">تقدّم كل لغة</h3>
+    <div id="plan-langs"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen" id="screen-settings" aria-label="الإعدادات">
+    <div class="card">
+      <h2>🔑 مفتاح Groq المجاني</h2>
+      <p>المحادثة بتشتغل بمفتاح Groq مجاني (من غيره مفيش رد). المفتاح بيتخزن <strong>على جهازك بس</strong> في المتصفح، وبيتبعت لـ api.groq.com مع كل رسالة — ومبيتخزنش عندنا في أي مكان (مفيش سيرفر أصلًا).</p>
+      <label class="field-label" for="groq-key-input">المفتاح</label>
+      <input type="password" id="groq-key-input" placeholder="الصق المفتاح هنا…" autocomplete="off" spellcheck="false">
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-save-key">حفظ المفتاح</button>
+        <button type="button" class="btn danger" id="btn-delete-key">مسح المفتاح</button>
+      </div>
+      <p class="key-status" id="key-status">الحالة: لم يتم إدخال مفتاح بعد.</p>
+      <p class="fine-print">إزاي تجيب مفتاح مجاني: افتح console.groq.com ← سجّل دخول بجوجل ← API Keys ← Create API Key. مجاني ومن غير بطاقة بنكية.</p>
+    </div>
+
+    <div class="card">
+      <h2>🎙️ الصوت</h2>
+      <label class="switch-row"><span>نطق ردود المدرّب صوتيًا</span><input type="checkbox" id="setting-voice" checked></label>
+      <p class="fine-print">الإدخال الصوتي (الميكروفون) بيشتغل في Chrome على أندرويد وسفاري الحديثة. النطق بيشتغل في أغلب المتصفحات.</p>
+    </div>
+
+    <div class="card">
+      <h2>🎯 الهدف اليومي</h2>
+      <label class="field-label" for="setting-goal">دقائق المحادثة في اليوم</label>
+      <div class="row">
+        <input type="number" id="setting-goal" min="1" max="180" value="10" inputmode="numeric">
+        <button type="button" class="btn primary" id="btn-save-goal">حفظ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📲 تثبيت التطبيق</h2>
+      <p class="fine-print">على أندرويد (Chrome): من القائمة ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>على آيفون (سفاري): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p>
+      <button type="button" class="btn primary" id="btn-install" hidden>تثبيت التطبيق</button>
+    </div>
+
+    <div class="card">
+      <h2>🗑️ إعادة تعيين</h2>
+      <div class="row">
+        <button type="button" class="btn danger" id="btn-reset-progress">مسح تقدّمي ومحادثاتي</button>
+      </div>
+      <p class="fine-print">مدرّب اللغات — نسخة شخصية v1.0 · مجاني بالكامل: لا إعلانات، لا اشتراكات، لا تتبّع، لا سيرفر.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="التنقل">
+  <button type="button" class="nav-btn active" data-screen="home">🏠<span>الرئيسية</span></button>
+  <button type="button" class="nav-btn" data-screen="chat">💬<span>المحادثة</span></button>
+  <button type="button" class="nav-btn" data-screen="plan">📈<span>خطتي</span></button>
+  <button type="button" class="nav-btn" data-screen="settings">⚙️<span>الإعدادات</span></button>
+</nav>
+</body>
+</html>
